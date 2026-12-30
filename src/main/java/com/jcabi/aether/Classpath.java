@@ -213,6 +213,9 @@ public final class Classpath extends AbstractSet<File> {
         final Set<Artifact> artifacts = new LinkedHashSet<Artifact>(0);
         for (final RootArtifact root : this.roots()) {
             for (final Artifact child : root.children()) {
+                if (root.excluded(child)) {
+                    continue;
+                }
                 if (Classpath.contains(child, artifacts)) {
                     final Artifact found = Classpath.find(child, artifacts);
                     if (found.getVersion().equals(child.getVersion())) {
@@ -225,7 +228,7 @@ public final class Classpath extends AbstractSet<File> {
                         artifacts.remove(child);
                     }
                     artifacts.add(newer);
-                } else if (!root.excluded(child)) {
+                } else {
                     artifacts.add(child);
                 }
             }
